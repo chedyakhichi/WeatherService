@@ -1,0 +1,17 @@
+bin/
+obj/
+
+.vs/
+
+.vscode/
+
+*.user
+*.suo
+
+DockerData/
+
+appsettings.Development.json
+
+*.db
+
+*.log

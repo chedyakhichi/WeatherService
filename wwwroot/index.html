@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+            background: #f4f4f4;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .form {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 80%;
+            margin: auto;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #0d6efd;
+            color: white;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>🌤 Weather Dashboard</h1>
+
+    <!-- ADD FORM -->
+    <div class="form">
+
+        <input id="cityInput" placeholder="City">
+        <input id="tempInput" type="number" placeholder="Temperature">
+
+        <button onclick="addWeather()">Add</button>
+        <button onclick="loadWeather()">Get All</button>
+
+    </div>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>City</th>
+                <th>Temperature</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="weatherTable"></tbody>
+
+    </table>
+
+    <script>
+
+        const api = "/api/weather";
+
+        // GET ALL
+        async function loadWeather() {
+
+            const res = await fetch(api);
+            const data = await res.json();
+
+            let html = "";
+
+            data.forEach(item => {
+
+                html += `
+            <tr>
+                <td>${item.id}</td>
+
+                <td>
+                    <input id="city-${item.id}" value="${item.city}">
+                </td>
+
+                <td>
+                    <input id="temp-${item.id}" type="number" value="${item.temperature}">
+                </td>
+
+                <td>
+                    <button onclick="updateWeather(${item.id})">Update</button>
+                    <button onclick="deleteWeather(${item.id})">Delete</button>
+                </td>
+            </tr>
+            `;
+            });
+
+            document.getElementById("weatherTable").innerHTML = html;
+        }
+
+        // ADD
+        async function addWeather() {
+
+            const city = document.getElementById("cityInput").value;
+            const temp = parseInt(document.getElementById("tempInput").value);
+
+            const weather = {
+                city: city,
+                temperature: temp
+            };
+
+            await fetch(api, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(weather)
+            });
+
+            document.getElementById("cityInput").value = "";
+            document.getElementById("tempInput").value = "";
+
+            loadWeather();
+        }
+
+        // UPDATE
+        async function updateWeather(id) {
+
+            const city = document.getElementById("city-" + id).value;
+            const temp = parseInt(document.getElementById("temp-" + id).value);
+
+            const weather = {
+                id: id,
+                city: city,
+                temperature: temp
+            };
+
+            await fetch(api + "/" + id, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(weather)
+            });
+
+            loadWeather();
+        }
+
+        // DELETE
+        async function deleteWeather(id) {
+
+            await fetch(api + "/" + id, {
+                method: "DELETE"
+            });
+
+            loadWeather();
+        }
+
+        // INIT
+        loadWeather();
+
+    </script>
+
+</body>
+</html>
